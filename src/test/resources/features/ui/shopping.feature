@@ -26,3 +26,16 @@ Feature: Shopping cart and checkout on Swag Labs
     And the user enters checkout details "Akilesh" "Prasad" "600001"
     And the user finishes the order
     Then the order confirmation message "Thank you for your order!" should be displayed
+
+  @regression
+  Scenario: Sort products by price from high to low
+    When the user sorts products by "Price (high to low)"
+    Then the products should be sorted by price in descending order
+
+  @regression
+  Scenario: Remove a product from the cart
+    When the user adds "Sauce Labs Backpack" to the cart
+    And the user opens the cart
+    Then the cart should contain "Sauce Labs Backpack"
+    When the user removes "Sauce Labs Backpack" from the cart
+    Then the cart should be empty

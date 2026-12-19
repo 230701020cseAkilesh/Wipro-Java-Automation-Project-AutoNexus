@@ -46,9 +46,29 @@ public class ShoppingSteps {
     @Then("the products should be sorted by price in ascending order")
     public void theProductsShouldBeSortedByPriceAscending() {
         List<Double> actual = ctx.inventoryPage().getAllPrices();
+        Assert.assertTrue(actual.size() > 1, "Expected multiple product prices");
         List<Double> expected = new ArrayList<>(actual);
         Collections.sort(expected);
         Assert.assertEquals(actual, expected, "Prices are not in ascending order");
+    }
+
+    @Then("the products should be sorted by price in descending order")
+    public void verifyPriceDescending() {
+        List<Double> actual = ctx.inventoryPage().getAllPrices();
+        Assert.assertTrue(actual.size() > 1, "Expected multiple product prices");
+        List<Double> expected = new ArrayList<>(actual);
+        expected.sort(Collections.reverseOrder());
+        Assert.assertEquals(actual, expected, "Prices are not in descending order");
+    }
+
+    @When("the user removes {string} from the cart")
+    public void removeProduct(String product) {
+        ctx.cartPage().removeProduct(product);
+    }
+
+    @Then("the cart should be empty")
+    public void verifyEmptyCart() {
+        Assert.assertTrue(ctx.cartPage().getCartItemNames().isEmpty(), "Cart still contains products");
     }
 
     @When("the user proceeds to checkout")

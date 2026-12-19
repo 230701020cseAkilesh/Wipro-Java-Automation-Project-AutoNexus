@@ -2,6 +2,7 @@ package com.wipro.capstone.stepdefinitions;
 
 import com.wipro.capstone.config.ConfigReader;
 import com.wipro.capstone.context.TestContext;
+import com.wipro.capstone.data.LoginData;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -10,6 +11,7 @@ import org.testng.Assert;
 public class LoginSteps {
 
     private final TestContext ctx;
+    private String expectedWorkbookError;
 
     public LoginSteps(TestContext ctx) {
         this.ctx = ctx;
@@ -28,6 +30,19 @@ public class LoginSteps {
     @When("the user logs in with username {string} and password {string}")
     public void theUserLogsInWith(String username, String password) {
         ctx.loginPage().login(username, password);
+    }
+
+    @When("the user logs in using spreadsheet case {string}")
+    public void logInUsingWorkbook(String caseId) {
+        String[] row = LoginData.find(caseId);
+        expectedWorkbookError = row[2];
+        ctx.loginPage().login(row[0], row[1]);
+    }
+
+    @Then("the login error should match the spreadsheet")
+    public void verifySpreadsheetError() {
+        Assert.assertNotNull(expectedWorkbookError, "No spreadsheet case loaded");
+        Assert.assertEquals(ctx.loginPage().getErrorMessage(), expectedWorkbookError);
     }
 
     @Then("the products page should be displayed")

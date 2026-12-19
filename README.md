@@ -1,19 +1,22 @@
 # AutoNexus – Unified Web, API & Mobile Test Automation Framework
-**Java • Maven • Selenium • Cucumber • TestNG • RestAssured • Appium**
+**Java • Maven • Selenium • Cucumber • TestNG • RestAssured • Appium • Apache POI**
 
-A modular Java test-automation capstone covering a demo shopping website, a public REST API, and an optional Android Settings smoke test. UI and API tests are independent demonstrations, not a shared application backend.
+[![Automation CI](https://github.com/230701020cseAkilesh/Wipro-Java-Automation-Project-AutoNexus/actions/workflows/api-tests.yml/badge.svg)](https://github.com/230701020cseAkilesh/Wipro-Java-Automation-Project-AutoNexus/actions/workflows/api-tests.yml)
+
+A modular Java test-automation capstone covering a demo shopping website, two public REST APIs, and an optional Android Settings smoke test. UI and API tests are independent demonstrations, not a shared application backend.
 
 ## Applications and scope
 | Module | Application | Checks |
 | --- | --- | --- |
-| Web UI | [Sauce Demo](https://www.saucedemo.com/) | Positive/negative login, logout, cart, sorting, checkout |
-| API | [JSONPlaceholder](https://jsonplaceholder.typicode.com/) | GET, POST, PUT, DELETE, 404, JSON schema, response time |
+| Web UI | [Sauce Demo](https://www.saucedemo.com/) | Positive/negative login (Excel data), logout, add/remove cart items, both price sort directions, checkout |
+| API | [JSONPlaceholder](https://jsonplaceholder.typicode.com/) | GET, POST, PUT, PATCH, DELETE, 404, JSON schema, response time |
+| Authenticated API | [Restful Booker](https://restful-booker.herokuapp.com/) | Token authentication, negative credentials, create/read/update/patch/delete, cleanup |
 | Mobile (optional) | Android Settings | Launch and connectivity option visibility; requires Appium and Android device/emulator |
 
 JSONPlaceholder simulates writes: POST/PUT/DELETE responses do **not** persist data. The combined UI/API scenario demonstrates orchestration of two independent services, not integrated backend verification.
 
 ## Tech stack
-Java 11+, Maven 3.8+, Selenium 4, Cucumber 7 + TestNG, RestAssured, Appium Java Client 9, PicoContainer, Log4j2, Extent reporting.
+Java 11+, Maven 3.8+, Selenium 4, Cucumber 7 + TestNG, RestAssured, Appium Java Client 9, PicoContainer, Log4j2, Extent reporting, Apache POI.
 
 ## Architecture
 ```text
@@ -31,13 +34,14 @@ pom.xml                         Maven dependencies and test runner
 testng.xml                      Main TestNG suite
 testng-rerun.xml                Failed-scenario rerun suite
 src/main/java/com/wipro/capstone/
-  api/                          API client, posts endpoint and model
+  api/                          API clients, posts and booking endpoints
   config/                       Property configuration
   driver/                       Browser and Android driver management
   pages/                        Web and Android Page Objects
   utils/                        Screenshot utilities
 src/test/java/com/wipro/capstone/
   context/                      Scenario-scoped shared state
+  data/                         Excel test-data reader
   hooks/                        Browser/mobile setup and teardown
   runners/                      Cucumber + TestNG runners
   stepdefinitions/              Gherkin implementation
@@ -46,9 +50,10 @@ src/test/resources/
   features/ui/                  Login, shopping and combined workflow
   features/mobile/              Optional Android scenario
   schemas/                      JSON schema
+  testdata/                     Excel login cases
   config.properties             Environment defaults
   extent.properties             Report settings
-.github/workflows/api-tests.yml Automated API checks
+.github/workflows/api-tests.yml Automated web and API checks
 ```
 
 ## Prerequisites
@@ -64,12 +69,20 @@ mvn clean test
 The default suite runs UI + API scenarios and excludes Android. For focused runs:
 ```bash
 mvn clean test -Dcucumber.filter.tags="@api"
+mvn clean test -Dcucumber.filter.tags="@booking"
+mvn clean test -Dcucumber.filter.tags="@datadriven" -Dheadless=true
 mvn clean test -Dcucumber.filter.tags="@ui"
 mvn clean test -Dcucumber.filter.tags="@smoke and not @mobile"
 mvn clean test -Dheadless=true
 mvn test -DsuiteXmlFile=testng-rerun.xml
 ```
 Rerun only after a previous test has generated `target/failed_scenarios.txt`. The rerun command must not start with `clean`, because cleaning deletes that file.
+
+## Data-driven and authenticated testing
+
+- The Excel workbook `src/test/resources/testdata/login-cases.xlsx` supplies six named negative-login cases. Apache POI reads them by case ID; Gherkin selects each case. Missing or duplicate case IDs fail explicitly.
+- Booking tests use public sandbox credentials, obtain a token without logging it, create a uniquely named record, check persisted changes, then delete only that record. A cleanup hook also attempts deletion if a scenario fails.
+- JSONPlaceholder write operations are simulated; Restful Booker exercises real temporary state in a shared public sandbox. External service outages can affect these tests.
 
 ## Reports
 - Cucumber HTML: `target/cucumber-reports/cucumber.html`
@@ -95,7 +108,7 @@ mvn clean test -Dcucumber.filter.tags="@mobile"
 Android tests are **not** part of the default CI or local suite and have not been verified on a device in this repository review.
 
 ## CI
-`.github/workflows/api-tests.yml` runs API-only tests on pushes, pull requests, and manual invocation. UI tests are intentionally excluded from CI to avoid requiring a browser environment.
+`.github/workflows/api-tests.yml` runs three independent jobs for JSONPlaceholder API, headless Chrome web/hybrid scenarios, and authenticated booking API. Each uploads reports even when tests fail. Android is excluded because it requires Appium and a device. Inspect the Actions tab for actual results.
 
 ## Design choices
 - **Page Object Model** centralizes locators and actions.
@@ -116,4 +129,4 @@ Android tests are **not** part of the default CI or local suite and have not bee
 ## Author
 Akilesh Prasad I K — B.E. Computer Science and Engineering, Rajalakshmi Engineering College, Chennai.
 
-**Verification:** GitHub Actions API suite passed on 19 December 2026: 9 tests, 0 failures, 0 errors, 0 skipped ([workflow run](https://github.com/230701020cseAkilesh/2nd-project-Web-API-Automation-training/actions/runs/50473656784)). Web UI and Appium mobile scenarios have not yet been verified in CI or on the evaluator's machine.
+**Verification:** See the [Actions tab](https://github.com/230701020cseAkilesh/Wipro-Java-Automation-Project-AutoNexus/actions) for actual test results. Android execution requires a separately configured emulator or device.

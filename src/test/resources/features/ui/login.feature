@@ -9,17 +9,19 @@ Feature: Login functionality of Swag Labs
     When the user logs in with valid credentials
     Then the products page should be displayed
 
-  @negative
-  Scenario Outline: Login fails with invalid data
-    When the user logs in with username "<username>" and password "<password>"
-    Then the error message "<error>" should be displayed
+  @negative @datadriven
+  Scenario Outline: Login fails for spreadsheet case <case>
+    When the user logs in using spreadsheet case "<case>"
+    Then the login error should match the spreadsheet
 
     Examples:
-      | username        | password     | error                                                                     |
-      | locked_out_user | secret_sauce | Epic sadface: Sorry, this user has been locked out.                       |
-      | standard_user   | wrong_pass   | Epic sadface: Username and password do not match any user in this service |
-      |                 | secret_sauce | Epic sadface: Username is required                                        |
-      | standard_user   |              | Epic sadface: Password is required                                        |
+      | case             |
+      | locked           |
+      | wrong_password   |
+      | missing_username |
+      | missing_password |
+      | unknown_user     |
+      | both_blank       |
 
   @regression
   Scenario: User can log out after logging in

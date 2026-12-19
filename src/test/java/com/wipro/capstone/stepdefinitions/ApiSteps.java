@@ -38,6 +38,11 @@ public class ApiSteps {
         ctx.setResponse(ctx.postsApi().updatePost(id, toPost(table)));
     }
 
+    @When("the user patches post {int} with title {string}")
+    public void patchTitle(int id, String title) {
+        ctx.setResponse(ctx.postsApi().patchTitle(id, title));
+    }
+
     @When("the user deletes post with id {int}")
     public void deletePost(int id) {
         ctx.setResponse(ctx.postsApi().deletePost(id));

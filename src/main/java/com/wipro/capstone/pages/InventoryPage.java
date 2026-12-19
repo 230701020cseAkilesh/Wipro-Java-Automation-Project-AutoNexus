@@ -44,6 +44,7 @@ public class InventoryPage extends BasePage {
     }
 
     public List<Double> getAllPrices() {
+        waitForVisible(itemPrices);
         List<Double> prices = new ArrayList<>();
         for (WebElement element : findAll(itemPrices)) {
             prices.add(Double.parseDouble(element.getText().replace("$", "").trim()));

@@ -42,6 +42,13 @@ public class PostsApi {
                 .when().put(POSTS + "/" + id);
     }
 
+    public Response patchTitle(int id, String title) {
+        LOG.info("PATCH {}/{}", POSTS, id);
+        return RestAssured.given().spec(ApiClient.requestSpec())
+                .body(java.util.Map.of("title", title))
+                .when().patch(POSTS + "/" + id);
+    }
+
     public Response deletePost(int id) {
         LOG.info("DELETE {}/{}", POSTS, id);
         return RestAssured.given().spec(ApiClient.requestSpec())

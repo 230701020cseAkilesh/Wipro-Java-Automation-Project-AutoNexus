@@ -52,3 +52,12 @@ Feature: Posts REST API (JSONPlaceholder)
     When the user sends a GET request to fetch all posts
     Then the response status code should be 200
     And the response time should be less than 5000 ms
+
+  @regression
+  Scenario: Partially update a post title using PATCH
+    When the user patches post 1 with title "AutoNexus PATCH test"
+    Then the response status code should be 200
+    And the response field "title" should be "AutoNexus PATCH test"
+    And the response field "id" should be "1"
+    And the response field "userId" should be "1"
+    And the response should match the post JSON schema
