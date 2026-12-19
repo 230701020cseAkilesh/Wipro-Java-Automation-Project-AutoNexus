@@ -11,7 +11,8 @@ import java.util.Map;
 public final class BookingApi {
     private RequestSpecification request() {
         return RestAssured.given().baseUri(ConfigReader.get("booking.base.uri"))
-                .contentType(ContentType.JSON).accept(ContentType.JSON);
+                .contentType(ContentType.JSON).accept(ContentType.JSON)
+                .header("User-Agent", "Mozilla/5.0 (AutoNexus-Framework)");
     }
 
     public Response authenticate(String username, String password) {
