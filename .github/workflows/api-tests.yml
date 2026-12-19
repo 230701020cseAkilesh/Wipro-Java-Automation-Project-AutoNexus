@@ -1,7 +1,7 @@
 name: AutoNexus Automation Tests
 on:
   push:
-    branches: [main, autonexus-upgrade]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -16,14 +16,11 @@ jobs:
       matrix:
         include:
           - name: API regression
-            tags: "@api and not @booking"
+            tags: "@api and not @booking-live"
             artifact: api-test-reports
           - name: Web UI and hybrid
             tags: "@ui"
             artifact: web-test-reports
-          - name: Authenticated booking API
-            tags: "@booking"
-            artifact: booking-test-reports
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

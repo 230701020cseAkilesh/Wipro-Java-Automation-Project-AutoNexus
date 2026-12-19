@@ -1,7 +1,7 @@
 @api @booking
 Feature: Authenticated booking API lifecycle
 
-  @regression
+  @regression @booking-live
   Scenario: Create, retrieve, update, patch and delete a booking
     Given a valid booking API session
     When a new unique booking is created

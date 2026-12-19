@@ -5,13 +5,13 @@ import io.cucumber.testng.CucumberOptions;
 import org.testng.annotations.DataProvider;
 
 /**
- * Main runner (Cucumber + TestNG). Mobile scenarios are excluded by default.
- * Override from the command line:  mvn test -Dcucumber.filter.tags="@smoke"
+ * Main runner (Cucumber + TestNG). Mobile and external booking lifecycle scenarios are excluded by default.
+ * Override from the command line:  mvn test -Dcucumber.filter.tags="@smoke and not @mobile"
  */
 @CucumberOptions(
         features = "src/test/resources/features",
         glue = {"com.wipro.capstone.stepdefinitions", "com.wipro.capstone.hooks"},
-        tags = "not @mobile",
+        tags = "not @mobile and not @booking-live",
         plugin = {
                 "pretty",
                 "html:target/cucumber-reports/cucumber.html",

@@ -10,7 +10,7 @@ A modular Java test-automation capstone covering a demo shopping website, two pu
 | --- | --- | --- |
 | Web UI | [Sauce Demo](https://www.saucedemo.com/) | Positive/negative login (Excel data), logout, add/remove cart items, both price sort directions, checkout |
 | API | [JSONPlaceholder](https://jsonplaceholder.typicode.com/) | GET, POST, PUT, PATCH, DELETE, 404, JSON schema, response time |
-| Authenticated API | [Restful Booker](https://restful-booker.herokuapp.com/) | Token authentication, negative credentials, create/read/update/patch/delete, cleanup |
+| Authenticated API | [Restful Booker](https://restful-booker.herokuapp.com/) | Negative authentication; optional token-authenticated create/read/update/patch/delete and cleanup |
 | Mobile (optional) | Android Settings | Launch and connectivity option visibility; requires Appium and Android device/emulator |
 
 JSONPlaceholder simulates writes: POST/PUT/DELETE responses do **not** persist data. The combined UI/API scenario demonstrates orchestration of two independent services, not integrated backend verification.
@@ -54,6 +54,7 @@ src/test/resources/
   config.properties             Environment defaults
   extent.properties             Report settings
 .github/workflows/api-tests.yml Automated web and API checks
+.github/workflows/booking-live.yml Optional live booking integration
 ```
 
 ## Prerequisites
@@ -66,9 +67,9 @@ java -version
 mvn -version
 mvn clean test
 ```
-The default suite runs UI + API scenarios and excludes Android. For focused runs:
+The default suite runs UI and core API scenarios (including negative booking authentication). It excludes Android and the optional live booking lifecycle. For focused runs:
 ```bash
-mvn clean test -Dcucumber.filter.tags="@api"
+mvn clean test -Dcucumber.filter.tags="@api and not @booking-live"
 mvn clean test -Dcucumber.filter.tags="@booking"
 mvn clean test -Dcucumber.filter.tags="@datadriven" -Dheadless=true
 mvn clean test -Dcucumber.filter.tags="@ui"
@@ -82,7 +83,7 @@ Rerun only after a previous test has generated `target/failed_scenarios.txt`. Th
 
 - The Excel workbook `src/test/resources/testdata/login-cases.xlsx` supplies six named negative-login cases. Apache POI reads them by case ID; Gherkin selects each case. Missing or duplicate case IDs fail explicitly.
 - Booking tests use public sandbox credentials, obtain a token without logging it, create a uniquely named record, check persisted changes, then delete only that record. A cleanup hook also attempts deletion if a scenario fails.
-- JSONPlaceholder write operations are simulated; Restful Booker exercises real temporary state in a shared public sandbox. External service outages can affect these tests.
+- JSONPlaceholder write operations are simulated; Restful Booker exercises real temporary state in a shared public sandbox. External service behavior can affect these tests. The live booking creation request returned HTTP 418 in two validation runs; it is therefore opt-in (`@booking-live`) rather than part of the default suite. The negative authentication scenario passed.
 
 ## Reports
 - Cucumber HTML: `target/cucumber-reports/cucumber.html`
@@ -108,7 +109,7 @@ mvn clean test -Dcucumber.filter.tags="@mobile"
 Android tests are **not** part of the default CI or local suite and have not been verified on a device in this repository review.
 
 ## CI
-`.github/workflows/api-tests.yml` runs three independent jobs for JSONPlaceholder API, headless Chrome web/hybrid scenarios, and authenticated booking API. Each uploads reports even when tests fail. Android is excluded because it requires Appium and a device. Inspect the Actions tab for actual results.
+`.github/workflows/api-tests.yml` runs two independent jobs for core API scenarios and headless Chrome web/hybrid scenarios. The optional live booking workflow is manually triggered. Each uploads reports even when tests fail. Android is excluded because it requires Appium and a device. Inspect the Actions tab for actual results.
 
 ## Design choices
 - **Page Object Model** centralizes locators and actions.
