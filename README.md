@@ -1,4 +1,4 @@
-# Hybrid Test Automation Framework
+# AutoNexus – Unified Web, API & Mobile Test Automation Framework
 **Java • Maven • Selenium • Cucumber • TestNG • RestAssured • Appium**
 
 A modular Java test-automation capstone covering a demo shopping website, a public REST API, and an optional Android Settings smoke test. UI and API tests are independent demonstrations, not a shared application backend.
@@ -116,4 +116,4 @@ Android tests are **not** part of the default CI or local suite and have not bee
 ## Author
 Akilesh Prasad I K — B.E. Computer Science and Engineering, Rajalakshmi Engineering College, Chennai.
 
-**Status:** Source and CI configuration are provided; successful execution on the evaluator's machine must be verified.
+**Verification:** GitHub Actions API suite passed on 19 December 2026: 9 tests, 0 failures, 0 errors, 0 skipped ([workflow run](https://github.com/230701020cseAkilesh/2nd-project-Web-API-Automation-training/actions/runs/50473656784)). Web UI and Appium mobile scenarios have not yet been verified in CI or on the evaluator's machine.
